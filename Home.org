@@ -26,6 +26,7 @@ Here, we will describe our project.
 ** 8. Start Screen and Text
 ** 9. Win and Lose Conditions
 
+* Results
 
 
 *** Citation
