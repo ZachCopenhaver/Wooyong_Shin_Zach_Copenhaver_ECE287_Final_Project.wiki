@@ -27,6 +27,10 @@ Here, we will describe our project.
 ** 9. Win and Lose Conditions
 
 * Results
+*** Victory
+[[https://youtu.be/KdbgRrtTCuM][Victory]]
+*** Game Over
+[[https://youtu.be/slRPGuQ-oj0][Game Over]]
 
 
 *** Citation
