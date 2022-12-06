@@ -1,4 +1,4 @@
-Welcome to the Wooyong_Shin_Zach_Copenhaver_ECE287_Final_Project wiki!
+# Welcome to the Wooyong_Shin_Zach_Copenhaver_ECE287_Final_Project wiki!
 Here, we will describe our project.
 
      The project was initially designed to play a "Mario game", where a player would move a character figure around map to defeat moving enemies and gain score. As the project moved on, our team figured that the design we implemented works better with shooting game similar to "Duck Hunt". We modified the design to make it look like a shooting game with background of space.
