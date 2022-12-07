@@ -107,12 +107,15 @@ At this point we realized that we needed to implement conditions for the player 
 
 ** 8. Start Screen and Text
 
-We were able to write text on the screen the same way that we drew the enemies. We drew separate rectangles to make up each letter. We also implemented a start screen that shows for the first 10 seconds of the game. The player cannot move while the start screen is showing. On the start screen we wrote "GET READY" and the player prepares for the game to start. 
+We were able to write text on the screen the same way that we drew the enemies. We drew separate rectangles to make up each letter. We also implemented a start screen that shows for the first 10 seconds of the game. The player cannot move while the start screen is showing. On the start screen we wrote "GET READY" and the player prepares for the game to start. It also has 25842 combinational ALUTs, 0 memory bits, and 0 DSP elements. 
 
 * Results
-** Winning Condition
+
+In our project we ended up using 8 modules and our top level module ended up having around 6000 lines of code. The project takes over 4 minutes to compile. Our design has 25,882 total logic elements, 4331 total registers, and uses 57 pins. 
+
+** Winning Condition Video
 [[https://youtu.be/KdbgRrtTCuM][Victory]]
-** Losing Condition
+** Losing Condition Video
 [[https://youtu.be/slRPGuQ-oj0][Game Over]]
 [[https://cdn.discordapp.com/attachments/1017793342299439194/1049810692460511313/IMG_2760.jpg]][[https://cdn.discordapp.com/attachments/1017793342299439194/1049810693085474916/IMG_2757.jpg]]
 [[https://cdn.discordapp.com/attachments/1017793342299439194/1049810692217253928/IMG_2759.jpg]][[https://cdn.discordapp.com/attachments/1017793342299439194/1049810692804452472/IMG_2758.jpg]]
@@ -120,4 +123,10 @@ We were able to write text on the screen the same way that we drew the enemies. 
 
 
 * Citations
-[[https://github.com/Mikaburrie/vga-template/][We borrowed our VGA module from Mika Burmester.]]
+We borrowed our VGA module from Mika Burmester: [[https://github.com/Mikaburrie/vga-template/]]
+
+We borrowed a VGA module from Chris Lallo but we did not end up using it in our final design: [[https://github.com/ChrisLalloMiami/ECE287-Final-Project/tree/main/vga_adapter]]
+
+We borrowed code to make a slower clock from Jacob Gardner and Lucian Pfister: [insert link to github]
+
+We also borrowed a module for keyboard inputs from them but we did not use it in our final design.
