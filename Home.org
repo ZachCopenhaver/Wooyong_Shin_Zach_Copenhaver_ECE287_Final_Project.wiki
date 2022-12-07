@@ -13,9 +13,8 @@ We initially used a VGA module that we borrowed from Chris Lallo. We managed to 
    4. Design objects and be able to show on monitor with correct size and shape.
    5. Come up with a design that checks if objects are colliding.
    6. Implement timer to the game.
-   7. Implement a "Get Ready" screen at the start of the game.
-   8. Implement victory and game over conditions.
-
+   7. Implement victory and game over conditions.
+   8. Implement a "Get Ready" screen at the start of the game.
 
 ** 1. Drawing Using the VGA
    We borrowed a VGA module from another student in the class named Mika Burmester. This VGA iterates through the x and y coordinates of every pixel on the 640x480 screen. The VGA module receives rgb color values as inputs and outputs the x and y values every iteration as well as a 29-bit bus called vga_output_data which connects to the VGA pins and includes all of the data the VGA needs in order to run. We figured out that in order to change the color of the screen, all that we needed to do was set r, g, and b to the desired rgb values in an always block in the top level module. First in order to test coloring the screen we simply set the entire screen to the color red.
@@ -88,7 +87,7 @@ We also needed to make a shooting function. We used the rightmost switch as the 
 
 ** 4. Graphic Design
 
-Now we had the tools we needed to draw enemies, backgrounds, objects, and the player objects onto the screen. We were able to draw more complex objects by making multiple rectangles and moving them in sync with each other. We made jellyfish-like enemies of different colors using moving_object. We made a gun and a target using user_object. We used a different instantiation of the two movement modules to draw each rectangle included in each design. We also drew part of a space ship at the bottom of the screen and stars dotting the rest of the screen. Since the stars and space ship never move, we were able to make them by assigning their ranges in the top level module and did not need to instantiate any modules. Using these modules, you can make any sprite out of rectangles by making instantiations of moving_object and user_object to draw rectangles. The result of all this is that the top level includes many instantiations, has about 6000 lines of code, and takes over 4 minutes to compile. 
+Now we had the tools we needed to draw enemies, backgrounds, objects, and the player objects onto the screen. We were able to draw more complex objects by making multiple rectangles and moving them in sync with each other. We made jellyfish-like enemies of different colors using moving_object. We made a gun and a target using user_object. We used a different instantiation of the two movement modules to draw each rectangle included in each design. We also drew part of a space ship at the bottom of the screen and stars dotting the rest of the screen. Since the stars and space ship never move, we were able to make them by assigning their ranges in the top level module and did not need to instantiate any modules. Using these modules, you can make any sprite out of rectangles by making instantiations of moving_object and user_object to draw rectangles. In the top level module we also had an always block that we used to set the color of each rectangle. Since we needed to set the color for each rectangle, we ended up with just as many if and else if conditions. The result of all this is that the top level includes many instantiations, has about 6000 lines of code, and takes over 4 minutes to compile. 
 
 ** 5. Collision Detection
 
@@ -99,8 +98,16 @@ Next we needed to implement a design for if the player shoots the enemy. We deci
 We soon ran into another problem where this method would only cause the exact rectangle in the enemy to disappear, not the entire enemy. To fix this we made a new bus for each enemy. The number of bits in this bus equals the number of rectangles in the enemy. The new states in moving_object also set a new variable called dead to 1. Dead is then outputted by the moving_object module. In the top level module the value of dead is saved into the bus for that enemy. Each rectangle has a separate dead variable that is saved into a separate bit of the bus. Then we added the bus as an input of moving_object and added a condition in the FSM so that it goes to the new dead states when any of the bits in the bus are 1. This way when one rectangle of the object disappears, they all disappear. This causes the entire enemy to be destroyed when the player shoots any part of it. 
 
 ** 6. Timer
-** 7. Start Screen and Text
-** 8. Win and Lose Conditions
+
+The next thing that we decided to implement was a timer. We made a new module which would create a 60 second timer for the game. We decided to output the timer onto the seven segment display in order to reduce the number of lines of code that we would need. Since the FPGA uses a 50MHz clock we made a finite state machine that would count up to 50,000,000. Every time it reached 50,000,000 it would subtract 1 second from 60 seconds, reset the counter, and display the number of seconds on the seven segment display. 
+
+** 7. Win and Lose Conditions
+
+At this point we realized that we needed to implement conditions for the player to win and lose. We decided that the player would win if they killed all of the enemies within the 60 second time limit and the player would lose if they fail to do so. To implement this, we took the dead buses from the top level module and inputted them into the module for the timer. We made a victory variable for if the player wins and a game_over variable for if the player loses. Since an enemy is dead if at least one of the bits in its bus is 1, we checked if all of the buses are dead. If they are then we set victory to 1. If the seconds reach 0, then we added a done state that would set game_over to 1. We then outputted victory and game_over. In the top level module, in the always block for setting colors, we surrounded the if conditions for the objects with if conditions for victory and game_over. If victory is 1 then we instead write a message on the screen, and we do the same with game_over. When the player wins we write "VICTORY" on the screen. When the player loses we write "Game Over" on the screen. 
+
+** 8. Start Screen and Text
+
+We were able to write text on the screen the same way that we drew the enemies. We drew separate rectangles to make up each letter. We also implemented a start screen that shows for the first 10 seconds of the game. The player cannot move while the start screen is showing. On the start screen we wrote "GET READY" and the player prepares for the game to start. 
 
 * Results
 ** Winning Condition
@@ -113,3 +120,4 @@ We soon ran into another problem where this method would only cause the exact re
 
 
 * Citations
+[[https://github.com/Mikaburrie/vga-template/][We borrowed our VGA module from Mika Burmester.]]
