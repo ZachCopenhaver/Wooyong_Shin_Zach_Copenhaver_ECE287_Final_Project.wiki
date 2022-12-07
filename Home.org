@@ -8,7 +8,7 @@ We initially used a VGA module that we borrowed from Chris Lallo. We managed to 
      Before starting, we had to start step by step out line of how we will approach our goal in order to have the project moving forward and be able to go back in step(s) if any problem occurs. Below are the steps.
    
    1. Display rectangles on the monitor using VGA with color we want.
-   3. Have rectangular shapes move on its own without any inputs.
+   2. Have rectangular shapes move on its own without any inputs.
    4. Implement design to manually move rectangular shape with inputs.
    5. Design objects and be able to show on monitor with correct size and shape.
    6. Come up with a design that checks if objects are colliding.
@@ -28,10 +28,56 @@ We initially used a VGA module that we borrowed from Chris Lallo. We managed to 
 
 Next we tried to figure out how to draw rectangles onto the screen. The VGA module outputs the x and y coordinates of the pixels each iteration. Because they are outputs instead of inputs, we could not directly set the x and y coordinates of the pixels we wanted to draw. Instead we figured out that we can check if the x and y values are within a certain range and set the colors in an if condition. For example, we can draw a 100x100 red square in the upper left corner of the screen like so: 
 
-[insert code for red square]
-[insert output for red square]
+[[https://github.com/ZachCopenhaver/Wooyong_Shin_Zach_Copenhaver_ECE287_Final_Project/blob/Pictures/red_square_code.PNG]]
+[[https://media.discordapp.net/attachments/1017793342299439194/1050158684468162723/IMG_7004.jpg]]
 
-** 3. Moving Objects
+We also made variables to save the x and y ranges that we wanted to draw in. The variable objectx is 1 if the VGA outputs an x value that we want and the variable objecty does the same for the y value. Then we use objectx and objecty in the if condition to set the color. For example, the code below does the same as the code above. 
+
+objectx <= (10'd100 <= x & x < 10'd200);
+
+objecty <= (10'd100 <= y & y < 10'd200);
+
+if (objectx & objecty)
+
+color <= red;
+
+else
+
+color <= white;
+
+** 2. Moving Objects
+This was the hard part and this was the thing that made us change which VGA we were using. We spent several days trying different things to try to figure this out with both VGA modules. Eventually we figured out that you need to make a finite state machine that goes back and forth between two different states after the START state. The first state sets the initial position of the rectangle and the second draws the new position of the rectangle. We made a variable to save the upper left x coordinate called xl. The rectangle moves by changing the value of the upper left coordinates and then redrawing the rectangle. The first state adds or subtracts a certain amount of pixels to xl and then the second redraws the rectangle with the new xl. The xdiff variable saves the width of the rectangle and the xspeed variable is the amount of pixels that we want to move the rectangle by. 
+
+INIT: begin
+
+objectx <= (xstart <= x & x < (xstart+xdiff));
+
+xl <= xl + xspeed;
+
+end
+
+DRAW: begin
+
+objectx <= (xl <= x & x < xl + xdiff);
+
+end
+
+The FSM goes back and forth between INIT and DRAW with xl changing and the rectangle being redrawn every time. 
+
+INIT: NS = DRAW;
+
+DRAW: if (slowClock == 1'b1)
+
+NS = INIT;
+
+else
+
+NS = DRAW;
+
+However we found out that this causes the rectangle to move and flicker rapidly across the screen. To fix this we borrowed some code from Jacob Gardner and Lucian Pfister. The code we borrowed is code that slows down the clock to a certain amount. We modified the exact speed of the slowClock to suit our project. 
+
+[[https://github.com/ZachCopenhaver/Wooyong_Shin_Zach_Copenhaver_ECE287_Final_Project/blob/Pictures/slowClock.PNG]]
+
 ** 4. User Inputs
 ** 5. Graphic Design
 ** 6. Collision Detection
