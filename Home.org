@@ -9,12 +9,12 @@ We initially used a VGA module that we borrowed from Chris Lallo. We managed to 
    
    1. Display rectangles on the monitor using VGA with color we want.
    2. Have rectangular shapes move on its own without any inputs.
-   4. Implement design to manually move rectangular shape with inputs.
-   5. Design objects and be able to show on monitor with correct size and shape.
-   6. Come up with a design that checks if objects are colliding.
-   7. Implement timer to the game.
-   8. Implement a "Get Ready" screen at the start of the game.
-   9. Implement victory and game over conditions.
+   3. Implement design to manually move rectangular shape with inputs.
+   4. Design objects and be able to show on monitor with correct size and shape.
+   5. Come up with a design that checks if objects are colliding.
+   6. Implement timer to the game.
+   7. Implement a "Get Ready" screen at the start of the game.
+   8. Implement victory and game over conditions.
 
 
 ** 1. Drawing Using the VGA
@@ -46,7 +46,7 @@ else
 color <= white;
 
 ** 2. Moving Objects
-This was the hard part and this was the thing that made us change which VGA we were using. We spent several days trying different things to try to figure this out with both VGA modules. Eventually we figured out that you need to make a finite state machine that goes back and forth between two different states after the START state. The first state sets the initial position of the rectangle and the second draws the new position of the rectangle. We made a variable to save the upper left x coordinate called xl. The rectangle moves by changing the value of the upper left coordinates and then redrawing the rectangle. The first state adds or subtracts a certain amount of pixels to xl and then the second redraws the rectangle with the new xl. The xdiff variable saves the width of the rectangle and the xspeed variable is the amount of pixels that we want to move the rectangle by. 
+This was the hard part and this was the thing that made us change which VGA we were using. We spent several days trying different things to try to figure this out with both VGA modules. Eventually we figured out that you need to make a finite state machine that goes back and forth between two different states after the START state. The first state sets the initial position of the rectangle and the second draws the new position of the rectangle. We made a variable to save the upper left x coordinate called xl. The rectangle moves by changing the value of the upper left coordinates and then redrawing the rectangle. The first state adds or subtracts a certain amount of pixels to xl and then the second redraws the rectangle with the new xl. The xdiff variable saves the width of the rectangle and the xspeed variable is the amount of pixels that we want to move the rectangle by. To make the rectangle move vertically we basically did the same thing except with y instead of x.
 
 INIT: begin
 
@@ -74,16 +74,33 @@ else
 
 NS = DRAW;
 
-However we found out that this causes the rectangle to move and flicker rapidly across the screen. To fix this we borrowed some code from Jacob Gardner and Lucian Pfister. The code we borrowed is code that slows down the clock to a certain amount. We modified the exact speed of the slowClock to suit our project. 
+However we found out that this causes the rectangle to move and flicker rapidly across the screen. To fix this we borrowed some code from Jacob Gardner and Lucian Pfister. The code we borrowed is code that slows down the clock to a certain amount. We modified the exact speed of the slowClock to suit our project. We changed our FSM so that the state changes on the positive edge of slowClock instead of the positive edge of clk.
 
 [[https://github.com/ZachCopenhaver/Wooyong_Shin_Zach_Copenhaver_ECE287_Final_Project/blob/Pictures/slowClock.PNG]]
 
-** 4. User Inputs
-** 5. Graphic Design
-** 6. Collision Detection
-** 7. Timer
-** 8. Start Screen and Text
-** 9. Win and Lose Conditions
+After we got this code working in the top level module, we moved the FSM into a separate module called moving_object. By making different instantiations of this module we can draw as many rectangles of any color, size, or speed that we want. 
+
+** 3. User Inputs
+
+Next we implemented user inputs and objects controlled by user inputs. We made a new module based on the moving_object module called user_object. In this module we added conditions in the INIT state so that xl only changes when the player is pressing a certain button. That was really all that we needed to change. We used the four buttons on the FPGA as the player's movement control. 
+
+We also needed to make a shooting function. We used the rightmost switch as the shoot switch in the game. When this switch is flipped the player will shoot and try to hit the enemies. 
+
+** 4. Graphic Design
+
+Now we had the tools we needed to draw enemies, backgrounds, objects, and the player objects onto the screen. We were able to draw more complex objects by making multiple rectangles and moving them in sync with each other. We made jellyfish-like enemies of different colors using moving_object. We made a gun and a target using user_object. We used a different instantiation of the two movement modules to draw each rectangle included in each design. We also drew part of a space ship at the bottom of the screen and stars dotting the rest of the screen. Since the stars and space ship never move, we were able to make them by assigning their ranges in the top level module and did not need to instantiate any modules. Using these modules, you can make any sprite out of rectangles by making instantiations of moving_object and user_object to draw rectangles. The result of all this is that the top level includes many instantiations, has about 6000 lines of code, and takes over 4 minutes to compile. 
+
+** 5. Collision Detection
+
+The next hard part was collision detection. First we implemented boundaries on the screen to limit how far the objects can move. To do this we added more conditions in the INIT state. We added a condition that checks if the upper left is past the left bound, a condition that checks if the upper left is past the right bound, and conditions that check which direction the object is moving. In the first two conditions, we turn the object around if the object is past the bound. However we soon noticed that if the left bound is set to 0 then we cannot check if the upper left is less than 0. Instead we checked if the upper left is within 10 pixels of 0 to fix this problem. 
+
+Next we needed to implement a design for if the player shoots the enemy. We decided to check if the center of the target overlapped the enemy and the shoot switch was flipped. We made new dead states in the moving_object module that the FSM will go to when the above condition is true. These new dead states set objectx and objecty to 0 and have separate objectx and objecty outputs that will draw a rough explosion. The last state then turns off the explosion by setting the new objectx and objecty to 0. 
+
+We soon ran into another problem where this method would only cause the exact rectangle in the enemy to disappear, not the entire enemy. To fix this we made a new bus for each enemy. The number of bits in this bus equals the number of rectangles in the enemy. The new states in moving_object also set a new variable called dead to 1. Dead is then outputted by the moving_object module. In the top level module the value of dead is saved into the bus for that enemy. Each rectangle has a separate dead variable that is saved into a separate bit of the bus. Then we added the bus as an input of moving_object and added a condition in the FSM so that it goes to the new dead states when any of the bits in the bus are 1. This way when one rectangle of the object disappears, they all disappear. This causes the entire enemy to be destroyed when the player shoots any part of it. 
+
+** 6. Timer
+** 7. Start Screen and Text
+** 8. Win and Lose Conditions
 
 * Results
 ** Winning Condition
