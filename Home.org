@@ -127,6 +127,10 @@ We borrowed our VGA module from Mika Burmester: [[https://github.com/Mikaburrie/
 
 We borrowed a VGA module from Chris Lallo but we did not end up using it in our final design: [[https://github.com/ChrisLalloMiami/ECE287-Final-Project/tree/main/vga_adapter]]
 
-We borrowed code to make a slower clock from Jacob Gardner and Lucian Pfister: [[https://github.com/JacobGardner37/Frogger]]
+We borrowed code to make a slower clock from Jacob Gardner and Lucian Pfister: [[https://github.com/JacobGardner37/Frogger]] 
 
-We also borrowed a module for keyboard inputs from them but we did not use it in our final design. The unmodified keyboard module that we borrowed can be found in the Attempts_At_Using_VGA_Adapter branch of this project under the name Keyboard_obtained.
+Here is the specific code that we borrowed: 
+
+[[https://github.com/ZachCopenhaver/Wooyong_Shin_Zach_Copenhaver_ECE287_Final_Project/blob/Pictures/borrowed_code.PNG]]
+
+We also borrowed a module for keyboard inputs from them but we did not use it in our final design. The module in their repository that handles keyboard inputs has been changed from what we borrowed. The unmodified keyboard module that we borrowed can be found in the Attempts_At_Using_VGA_Adapter branch of this project under the name Keyboard_obtained. 
